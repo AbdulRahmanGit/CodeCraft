@@ -5,7 +5,10 @@ email_automation.log
 tsconfig.tsbuildinfo
 
 # Environment files
+.env
 .env.local
+.env.production
+.env.development
 env.example
 node_modules
 .venv
@@ -58,3 +61,7 @@ coverage.xml
 *.cover
 *.py,cover
 .hypothesis/
+
+# Backend specific environment files
+backend/.env
+backend/.env.*
