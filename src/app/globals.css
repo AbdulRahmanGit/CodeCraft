@@ -1,0 +1,333 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222.2 84% 4.9%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96%;
+  --accent-foreground: 222.2 84% 4.9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 84% 4.9%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 224.3 76.3% 94.1%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  font-variation-settings: normal;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Consistent Typography */
+.text-heading-1 {
+  @apply text-4xl font-bold tracking-tight;
+}
+
+.text-heading-2 {
+  @apply text-3xl font-semibold tracking-tight;
+}
+
+.text-heading-3 {
+  @apply text-2xl font-semibold tracking-tight;
+}
+
+.text-heading-4 {
+  @apply text-xl font-semibold tracking-tight;
+}
+
+.text-body-large {
+  @apply text-lg font-normal;
+}
+
+.text-body {
+  @apply text-base font-normal;
+}
+
+.text-body-small {
+  @apply text-sm font-normal;
+}
+
+.text-caption {
+  @apply text-xs font-medium;
+}
+
+/* Consistent Spacing */
+.space-section {
+  @apply py-16;
+}
+
+.space-section-small {
+  @apply py-12;
+}
+
+.space-container {
+  @apply px-4 sm:px-6 lg:px-8;
+}
+
+/* Consistent Cards */
+.card-base {
+  @apply bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg shadow-sm;
+}
+
+.card-interactive {
+  @apply card-base hover:shadow-md transition-all duration-200 cursor-pointer;
+}
+
+/* Consistent Buttons */
+.btn-primary {
+  @apply bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg transition-colors duration-200;
+}
+
+.btn-secondary {
+  @apply bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-900 dark:text-white font-medium px-4 py-2 rounded-lg transition-colors duration-200;
+}
+
+.btn-ghost {
+  @apply text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white font-medium px-4 py-2 rounded-lg transition-colors duration-200;
+}
+
+/* Consistent Inputs */
+.input-base {
+  @apply w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200;
+}
+
+/* Consistent Layout */
+.layout-container {
+  @apply max-w-7xl mx-auto space-container;
+}
+
+.layout-section {
+  @apply space-section layout-container;
+}
+
+.layout-section-small {
+  @apply space-section-small layout-container;
+}
+
+/* Consistent Grid */
+.grid-responsive {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+}
+
+.grid-responsive-2 {
+  @apply grid grid-cols-1 md:grid-cols-2 gap-6;
+}
+
+.grid-responsive-4 {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6;
+}
+
+/* Consistent Colors */
+.text-primary {
+  @apply text-blue-600 dark:text-blue-400;
+}
+
+.text-secondary {
+  @apply text-gray-600 dark:text-gray-400;
+}
+
+.text-success {
+  @apply text-green-600 dark:text-green-400;
+}
+
+.text-warning {
+  @apply text-yellow-600 dark:text-yellow-400;
+}
+
+.text-error {
+  @apply text-red-600 dark:text-red-400;
+}
+
+/* Consistent Backgrounds */
+.bg-primary {
+  @apply bg-blue-600 dark:bg-blue-500;
+}
+
+.bg-secondary {
+  @apply bg-gray-100 dark:bg-gray-800;
+}
+
+.bg-success {
+  @apply bg-green-100 dark:bg-green-900;
+}
+
+.bg-warning {
+  @apply bg-yellow-100 dark:bg-yellow-900;
+}
+
+.bg-error {
+  @apply bg-red-100 dark:bg-red-900;
+}
+
+/* Smooth Transitions */
+.transition-smooth {
+  @apply transition-all duration-300 ease-in-out;
+}
+
+/* Loading States */
+.loading-spinner {
+  @apply animate-spin rounded-full border-2 border-gray-300 border-t-blue-600;
+}
+
+/* Focus States */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--foreground));
+}
+
+/* Animation Classes */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Utility Classes */
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Monaco Editor Styles */
+.monaco-editor {
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+}
+
+.monaco-editor .overflow-guard {
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+}
+
+.monaco-editor .monaco-editor-background {
+  background-color: transparent !important;
+}
+
+.monaco-editor .monaco-scrollable-element {
+  overflow: auto !important;
+}
+
+.monaco-editor .monaco-scrollable-element .monaco-editor-background {
+  overflow: visible !important;
+}
+
+/* Ensure Monaco editor is visible and scrollable */
+.monaco-editor,
+.monaco-editor .overflow-guard,
+.monaco-editor .monaco-editor-background {
+  min-height: 300px !important;
+  min-width: 100% !important;
+}
+
+/* Fix scrollbar styling */
+.monaco-editor .scrollbar .slider {
+  background: rgba(100, 100, 100, 0.4) !important;
+  border-radius: 4px !important;
+}
+
+.monaco-editor .scrollbar .slider:hover {
+  background: rgba(100, 100, 100, 0.6) !important;
+}
+
+/* Ensure line numbers are clickable */
+.monaco-editor .margin-view-overlays .cgmr {
+  cursor: pointer !important;
+}
+
+/* Fix editor container overflow */
+.monaco-editor-container {
+  overflow: hidden !important;
+} 

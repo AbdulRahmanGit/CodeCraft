@@ -1,0 +1,16 @@
+# Build and runtime artifacts
+.next/
+codecraft.db
+email_automation.log
+tsconfig.tsbuildinfo
+
+# Environment files
+.env.local
+env.example
+node_modules
+.venv
+# IDE/editor folders
+.cursor/
+
+# Zip files
+*.zip
