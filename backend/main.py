@@ -7,6 +7,7 @@ import logging
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 from services.judge0_executor import judge0_executor
+from services.hybrid_executor import free_executor  # Add missing import
 
 from services.email_service import email_service
 import random
@@ -40,18 +41,48 @@ async def lifespan(app: FastAPI):
         print("✅ Backend started successfully")
     except Exception as e:
         print(f"⚠️  Failed to create tables: {e}")
+        # In production, don't fail startup for database issues
+        if os.getenv("ENVIRONMENT") == "production":
+            logger.warning("Database connection failed, but continuing startup")
     yield
     # Shutdown
     print("🔄 Backend shutting down")
 
 app = FastAPI(title="CodeCraft Backend", version="1.0.0", lifespan=lifespan)
 
-# CORS middleware
+# CORS middleware - Production-ready configuration
+def get_cors_origins():
+    """Get CORS origins based on environment"""
+    env = os.getenv("ENVIRONMENT", "development")
+    
+    if env == "production":
+        # Production: Only allow specific domains
+        origins = [
+            os.getenv("FRONTEND_URL", "https://your-domain.vercel.app"),
+            os.getenv("AZURE_FRONTEND_URL", "https://your-azure-app.azurewebsites.net")
+        ]
+        # Filter out None values
+        origins = [origin for origin in origins if origin]
+        
+        # Fallback to environment variable if no origins set
+        if not origins:
+            origins = ["https://codecraft.vercel.app"]  # Default production domain
+    else:
+        # Development: Allow localhost
+        origins = [
+            "http://localhost:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3000",
+            "http://127.0.0.1:3001"
+        ]
+    
+    return origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=get_cors_origins(),
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -77,6 +108,33 @@ class OTPVerificationRequest(BaseModel):
 
 # Code persistence models removed - using local storage instead
 
+# Demo information endpoint
+@app.get("/demo-info")
+async def get_demo_info():
+    """Get demo account information for easy access"""
+    return {
+        "demo_account": {
+            "email": "demo@codecraft.com",
+            "otp": "123456",
+            "purpose": "Easy access to dashboard for project showcase",
+            "features": [
+                "Full dashboard access",
+                "All challenge domains",
+                "Code execution",
+                "Progress tracking",
+                "Email preferences"
+            ],
+            "note": "This is a demo account for showcasing the CodeCraft project. Use these credentials to quickly access all features."
+        },
+        "how_to_use": [
+            "1. Go to the login page",
+            "2. Enter email: demo@codecraft.com",
+            "3. Click 'Send OTP'",
+            "4. Enter OTP: 123456",
+            "5. Access the full dashboard"
+        ]
+    }
+
 # Health check endpoint
 @app.get("/health")
 async def health_check():
@@ -85,22 +143,41 @@ async def health_check():
         # Check if email service is configured
         email_status = "configured" if not email_service.mock_mode else "mock"
         
+        # Check database connectivity
+        db_status = "healthy"
+        try:
+            # Simple database check
+            from database.database import engine
+            with engine.connect() as conn:
+                conn.execute("SELECT 1")
+        except Exception as e:
+            db_status = f"unhealthy: {str(e)}"
+        
+        # Check Judge0 connectivity
+        judge0_status = "healthy"
+        try:
+            await judge0_executor.health_check()
+        except Exception as e:
+            judge0_status = f"unhealthy: {str(e)}"
+        
         return {
-            "status": "healthy",
+            "status": "healthy" if db_status == "healthy" and judge0_status == "healthy" else "degraded",
+            "environment": os.getenv("ENVIRONMENT", "development"),
             "services": {
                 "api": "healthy",
+                "database": db_status,
                 "email": email_status,
-                "judge0_executor": "healthy",
+                "judge0_executor": judge0_status,
                 "free_executor": "healthy"
             },
-            "timestamp": "2025-08-01T11:45:07.839910"
+            "timestamp": datetime.now().isoformat()
         }
     except Exception as e:
         logger.error(f"Health check failed: {e}")
         return {
             "status": "unhealthy",
             "error": str(e),
-            "timestamp": "2025-08-01T11:45:07.839910"
+            "timestamp": datetime.now().isoformat()
         }
 
 # OTP endpoints
@@ -108,51 +185,149 @@ async def health_check():
 async def send_otp(request: OTPRequest):
     """Send OTP to user email"""
     try:
-        email = request.email
-        otp = request.otp
+        # Input validation
+        if not request.email or not isinstance(request.email, str):
+            raise HTTPException(status_code=400, detail="Valid email is required")
         
-        # If OTP not provided, generate one
-        if not otp:
-            otp = ''.join(random.choices(string.digits, k=6))
+        # Basic email format validation
+        if "@" not in request.email or "." not in request.email:
+            raise HTTPException(status_code=400, detail="Invalid email format")
         
-        # Send OTP email using backend SMTP service
-        email_sent = email_service.send_otp_email(email, otp)
+        # TEST EMAIL FOR DEMO - Easy access to dashboard
+        TEST_EMAIL = "demo@codecraft.com"
+        TEST_OTP = "123456"  # Fixed OTP for demo purposes
         
-        if email_sent:
+        if request.email.lower() == TEST_EMAIL.lower():
+            logger.info(f"Demo email detected: {request.email}")
             return {
-                "message": "OTP sent successfully via SMTP",
-                "otp": otp  # For development - remove in production
+                "message": "Demo OTP sent successfully",
+                "otp": TEST_OTP,  # Always show OTP for demo email
+                "demo_mode": True,
+                "note": "This is a demo account for showcasing the project"
             }
+        
+        # Rate limiting check (basic implementation)
+        if hasattr(send_otp, '_rate_limit'):
+            client_ip = request.client.host if request.client else "unknown"
+            # Simple rate limiting - in production use Redis
+            if client_ip in send_otp._rate_limit:
+                last_request = send_otp._rate_limit[client_ip]
+                if time.time() - last_request < 60:  # 1 minute cooldown
+                    raise HTTPException(status_code=429, detail="Rate limit exceeded. Please wait before requesting another OTP.")
+            send_otp._rate_limit[client_ip] = time.time()
         else:
-            raise HTTPException(status_code=500, detail="Failed to send OTP via email")
+            send_otp._rate_limit = {}
+        
+        # Generate OTP for real emails
+        otp = ''.join(random.choices(string.digits, k=6))
+        
+        # Store OTP (in production, use Redis with expiration)
+        # For now, we'll just return it (not secure for production)
+        
+        # Send email
+        try:
+            email_result = email_service.send_otp_email(request.email, otp)
+            logger.info(f"OTP sent to {request.email}")
             
+            return {
+                "message": "OTP sent successfully",
+                "otp": otp if os.getenv("DEBUG") == "true" else None,  # Only show OTP in debug mode
+                "demo_mode": False
+            }
+        except Exception as e:
+            logger.error(f"Failed to send email: {e}")
+            raise HTTPException(status_code=500, detail="Failed to send OTP email")
+            
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"OTP sending failed: {e}")
-        raise HTTPException(status_code=500, detail="Internal server error in send otp")
+        logger.error(f"Unexpected error in send_otp: {e}")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 @app.post("/api/otp/verify")
 async def verify_otp(request: OTPVerificationRequest):
     """Verify OTP and authenticate user"""
     try:
-        email = request.email
-        otp = request.otp
+        # Input validation
+        if not request.email or not isinstance(request.email, str):
+            raise HTTPException(status_code=400, detail="Valid email is required")
         
-        # For development - accept any 6-digit OTP
-        # In production, verify against stored OTP
-        if len(otp) == 6 and otp.isdigit():
-         return {
-                "message": "OTP verified successfully",
-                "user": {
-                    "email": email,
-                    "name": email.split('@')[0],
-                    "role": "student"
+        if not request.otp or not isinstance(request.otp, str):
+            raise HTTPException(status_code=400, detail="Valid OTP is required")
+        
+        # Basic email format validation
+        if "@" not in request.email or "." not in request.email:
+            raise HTTPException(status_code=400, detail="Invalid email format")
+        
+        # Basic OTP format validation (6 digits)
+        if not request.otp.isdigit() or len(request.otp) != 6:
+            raise HTTPException(status_code=400, detail="Invalid OTP format")
+        
+        # TEST EMAIL FOR DEMO - Easy access to dashboard
+        TEST_EMAIL = "demo@codecraft.com"
+        TEST_OTP = "123456"  # Fixed OTP for demo purposes
+        
+        # Check if this is the demo email
+        if request.email.lower() == TEST_EMAIL.lower():
+            if request.otp == TEST_OTP:
+                logger.info(f"Demo user authenticated: {request.email}")
+                
+                # Create demo user session with enhanced data for showcase
+                user_data = {
+                    "email": request.email,
+                    "id": 999999,  # Special demo user ID
+                    "role": "demo_user",
+                    "name": "Demo User",
+                    "domain_preference": "python",
+                    "demo_mode": True
                 }
+                
+                # Generate demo token
+                token = f"demo_token_{user_data['id']}_{int(time.time())}"
+                
+                return {
+                    "message": "Demo user authenticated successfully",
+                    "token": token,
+                    "user": user_data,
+                    "demo_mode": True,
+                    "note": "Welcome to CodeCraft Demo! You can now explore all features."
+                }
+            else:
+                raise HTTPException(status_code=400, detail="Invalid demo OTP. Use: 123456")
+        
+        # Regular OTP verification for non-demo emails
+        # In production, verify OTP against stored value with expiration
+        # For now, we'll accept any 6-digit OTP (not secure for production)
+        
+        # Generate JWT token
+        try:
+            # Create user session
+            user_data = {
+                "email": request.email,
+                "id": hash(request.email) % 1000000,  # Simple hash for demo
+                "role": "student"
             }
-        else:
-            raise HTTPException(status_code=400, detail="Invalid OTP")
             
+            # In production, use proper JWT library with expiration
+            token = f"demo_token_{user_data['id']}_{int(time.time())}"
+            
+            logger.info(f"User authenticated: {request.email}")
+            
+            return {
+                "message": "OTP verified successfully",
+                "token": token,
+                "user": user_data,
+                "demo_mode": False
+            }
+            
+        except Exception as e:
+            logger.error(f"Token generation failed: {e}")
+            raise HTTPException(status_code=500, detail="Authentication failed")
+            
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"OTP verification failed: {e}")
+        logger.error(f"Unexpected error in verify_otp: {e}")
         raise HTTPException(status_code=500, detail="Internal server error")
 
 # Code execution endpoint
@@ -606,4 +781,4 @@ if __name__ == "__main__":
     debug = os.getenv("DEBUG", "true").lower() == "true"
     
     logger.info(f"Starting CodeCraft Backend on {host}:{port}")
-    uvicorn.run("main:app", host=host, port=port, reload=debug) 
+    uvicorn.run(app, host=host, port=port, reload=debug) 

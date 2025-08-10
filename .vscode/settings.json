@@ -1,0 +1,4 @@
+{
+    "appService.defaultWebAppToDeploy": "/subscriptions/b2371b64-0a61-4350-9dcc-299e333eaafd/resourceGroups/CTS-VibeAppea280/providers/Microsoft.Web/sites/CTS-VibeAppea2803-5",
+    "appService.deploySubpath": "."
+}

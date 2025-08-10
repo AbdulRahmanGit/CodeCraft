@@ -260,7 +260,6 @@ export default function Home() {
                         onClick={() => {
                           setShowOtpInput(false)
                           setOtp('')
-                          setError(null)
                         }}
                         disabled={isSubmitting}
                         className="w-full text-gray-400 hover:text-white"

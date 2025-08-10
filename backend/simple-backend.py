@@ -339,7 +339,7 @@ if __name__ == "__main__":
     
     if FASTAPI_AVAILABLE:
         import uvicorn
-        uvicorn.run("simple_backend:app", host=host, port=port, reload=False)
+        uvicorn.run(app, host=host, port=port, reload=False)
     else:
         server = HTTPServer((host, port), CodeCraftHandler)
         print(f"🌐 Basic HTTP server running on http://{host}:{port}")

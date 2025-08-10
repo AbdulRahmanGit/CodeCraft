@@ -19,6 +19,7 @@ export interface SessionData {
   issuedAt: number
   expiresAt: number
   refreshToken?: string
+  [key: string]: any
 }
 
 // Server-side session management

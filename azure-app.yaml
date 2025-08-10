@@ -1,0 +1,28 @@
+# Azure App Service Configuration for CodeCraft Monorepo
+# This file helps Azure understand how to deploy your application
+
+# Azure App Service Configuration for CodeCraft Monorepo
+# This file provides deployment guidance - actual configuration is in startup.sh
+
+# Startup Configuration
+startup:
+  command: "./startup.sh"
+  
+# Environment Variables (Set these in Azure App Service Configuration)
+environment:
+  - name: "ENVIRONMENT"
+    value: "production"
+  - name: "SUPABASE_DB_URL"
+    value: "your_supabase_connection_string"
+  - name: "JUDGE0_API_KEY"
+    value: "your_rapidapi_key"
+  - name: "FRONTEND_URL"
+    value: "https://your-app.azurewebsites.net"
+  - name: "JWT_SECRET"
+    value: "your_jwt_secret"
+    
+# Deployment
+deployment:
+  source: "github"
+  branch: "main"
+  buildProvider: "app-service-build" 

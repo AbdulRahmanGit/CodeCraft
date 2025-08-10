@@ -3,7 +3,7 @@
 import { useEffect, ReactNode } from 'react'
 import { Button } from './button'
 import { Card, CardContent, CardHeader, CardTitle } from './card'
-import { X, Command, Ctrl } from 'lucide-react'
+import { X, Command } from 'lucide-react'
 
 interface Shortcut {
   key: string
@@ -56,7 +56,7 @@ export function KeyboardShortcuts({
   const getModifierIcon = (modifier?: string) => {
     switch (modifier) {
       case 'ctrl':
-        return <Ctrl className="h-3 w-3" />
+        return <span className="text-xs font-mono bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">Ctrl</span>
       case 'cmd':
         return <Command className="h-3 w-3" />
       default:

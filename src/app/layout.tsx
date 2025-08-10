@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+// Remove Google Fonts import that's causing corporate network issues
 import './globals.css'
 import { Navigation } from '@/components/navigation'
 import { ThemeProvider } from '@/components/theme-provider'
 
-const inter = Inter({ subsets: ['latin'] })
+// Use system fonts instead of Google Fonts
+const systemFonts = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 
 export const metadata: Metadata = {
   title: 'CodeCraft - Master QEA & Full Stack Development',
@@ -18,7 +19,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body style={{ fontFamily: systemFonts }}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -27,7 +28,7 @@ export default function RootLayout({
         >
           <div className="min-h-screen bg-background">
             <Navigation />
-            <main className="transition-all duration-300 ease-in-out">
+            <main className="transition-all duration-300 ease-out">
               {children}
             </main>
           </div>

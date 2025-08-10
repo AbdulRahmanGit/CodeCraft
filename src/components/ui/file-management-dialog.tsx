@@ -85,7 +85,7 @@ function generateSmartFilename(content: string, language: string): string {
     ],
     cpp: [
       /class\s+(\w+)/i,
-      /int\s+main/i ? 'main' : null,
+      /int\s+main/i,
       /#include.*<(.+)>/i
     ],
     csharp: [

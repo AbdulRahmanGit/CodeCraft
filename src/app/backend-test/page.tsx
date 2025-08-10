@@ -52,7 +52,7 @@ export default function BackendTestPage() {
       setWsMessages(prev => [...prev, data])
     })
     
-    client.connect()
+    client.connect(`test-session-${Date.now()}`)
     setWsClient(client)
   }
 

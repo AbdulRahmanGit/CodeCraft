@@ -24,8 +24,13 @@ interface Challenge {
   description: string
   domain: string
   difficulty: 'easy' | 'medium' | 'hard'
-  timeLimit: number
-  points: number
+  time_limit: number
+  instructions: string[]
+  starter_code: string
+  test_cases: any[]
+  expected_output: string
+  tags: string[]
+  hints: string[]
   completed?: boolean
   bestScore?: number
   attempts?: number
@@ -66,7 +71,7 @@ export default function DomainChallengesPage() {
       const response = await fetch(`/api/progress?user_id=${user.id}`)
       const data = await response.json()
       if (data.success) {
-        const progressMap = {}
+        const progressMap: Record<number, any> = {}
         data.data.forEach((item: any) => {
           progressMap[item.challenge_id] = item
         })
@@ -205,11 +210,11 @@ export default function DomainChallengesPage() {
                         </Badge>
                         <div className="flex items-center text-gray-400 text-sm">
                           <Clock className="h-3 w-3 mr-1" />
-                          {challenge.timeLimit}s
+                          {challenge.time_limit}s
                         </div>
                         <div className="flex items-center text-gray-400 text-sm">
                           <Star className="h-3 w-3 mr-1" />
-                          {challenge.points} pts
+                          {challenge.difficulty === 'easy' ? 10 : challenge.difficulty === 'medium' ? 20 : 30} pts
                         </div>
                       </div>
                     </div>
