@@ -15,7 +15,7 @@ from typing import List, Dict, Any, Optional
 
 # Load environment variables
 load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY") or "AlzaSyAyO4nGwBkOi3Gidv9z5E7f4oglfRv9Jew"
+api_key = os.getenv("GEMINI_API_KEY") 
 smtp_email = os.getenv("EMAIL_ADDRESS")
 smtp_password = os.getenv("EMAIL_PASSWORD")
 
