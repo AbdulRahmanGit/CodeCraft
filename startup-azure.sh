@@ -46,11 +46,12 @@ source venv/bin/activate
 
 # Install requirements
 echo "Installing Python dependencies..."
-pip install -r requirements.txt
+pip install -r requirements-complete.txt
 
 # Start backend in background
+
 echo "Starting backend server..."
-python start.py &
+gunicorn main:app --bind=0.0.0.0:$BACKEND_PORT &
 BACKEND_PID=$!
 
 # Wait for backend to be ready
