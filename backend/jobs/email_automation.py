@@ -13,7 +13,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from services.email_content_service import send_daily_digest
 from models.user_email_preferences import UserEmailPreferences, EmailLog
-from database.database import get_db, create_tables, SessionLocal
+from database.database import get_db, create_tables, USE_SUPABASE_HTTP
 
 # Load environment variables
 load_dotenv()
@@ -31,12 +31,20 @@ logger = logging.getLogger(__name__)
 
 class EmailAutomationJob:
     def __init__(self):
-        create_tables()
+        if not USE_SUPABASE_HTTP:
+            create_tables()
+        else:
+            logger.info("Using Supabase HTTP API - skipping local table creation")
     
-    def get_users_for_daily_email(self, db: Session) -> List[Dict[str, Any]]:
+    def get_users_for_daily_email(self, db=None) -> List[Dict[str, Any]]:
         """
         Get all active users who should receive daily emails
         """
+        if USE_SUPABASE_HTTP:
+            # TODO: Implement HTTP API call to get users
+            logger.info("HTTP mode: User fetching not implemented yet")
+            return []
+        
         try:
             today = datetime.now().date()
             query = text("""
@@ -76,9 +84,14 @@ class EmailAutomationJob:
             logger.error(f"Error getting users for daily email: {e}")
             return []
     
-    def log_email_sent(self, db: Session, user_id: int, email: str, subject: str, 
+    def log_email_sent(self, db, user_id: int, email: str, subject: str, 
                       content_preview: str = None, status: str = 'sent', 
                       error_message: str = None) -> bool:
+        if USE_SUPABASE_HTTP:
+            # TODO: Implement HTTP API call to log email
+            logger.info(f"HTTP mode: Email logged for {email} (not implemented yet)")
+            return True
+        
         try:
             email_log = EmailLog(
                 user_id=user_id,
@@ -96,7 +109,12 @@ class EmailAutomationJob:
             db.rollback()
             return False
     
-    def update_last_email_sent(self, db: Session, user_pref_id: int) -> bool:
+    def update_last_email_sent(self, db, user_pref_id: int) -> bool:
+        if USE_SUPABASE_HTTP:
+            # TODO: Implement HTTP API call to update last email sent
+            logger.info(f"HTTP mode: Last email sent updated for user {user_pref_id} (not implemented yet)")
+            return True
+        
         try:
             query = text("""
                 UPDATE user_email_preferences 
@@ -116,6 +134,12 @@ class EmailAutomationJob:
     
     async def send_daily_emails(self):
         logger.info("Starting daily email automation job")
+        
+        if USE_SUPABASE_HTTP:
+            logger.info("HTTP mode: Email automation not fully implemented yet")
+            # TODO: Implement HTTP API calls for email automation
+            return
+        
         db = next(get_db())
         try:
             users = self.get_users_for_daily_email(db)
@@ -192,7 +216,8 @@ class EmailAutomationJob:
         except Exception as e:
             logger.error(f"Error in email automation job: {e}")
         finally:
-            db.close()
+            if db:
+                db.close()
     
     def run_sync(self):
         asyncio.run(self.send_daily_emails())

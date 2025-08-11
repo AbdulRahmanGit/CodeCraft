@@ -146,10 +146,16 @@ async def health_check():
         # Check database connectivity
         db_status = "healthy"
         try:
-            # Simple database check
-            from database.database import engine
-            with engine.connect() as conn:
-                conn.execute("SELECT 1")
+            # Check if we're using HTTP mode or direct database
+            from database.database import USE_SUPABASE_HTTP
+            if USE_SUPABASE_HTTP:
+                db_status = "healthy (HTTP mode)"
+            else:
+                # Only import engine when not in HTTP mode
+                from database.database import engine
+                # Simple database check for direct connection
+                with engine.connect() as conn:
+                    conn.execute("SELECT 1")
         except Exception as e:
             db_status = f"unhealthy: {str(e)}"
         

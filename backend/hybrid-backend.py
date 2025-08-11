@@ -32,14 +32,15 @@ os.environ["SUPABASE_DB_URL"] = "sqlite:///./codecraft.db"
 os.environ["DATABASE_URL"] = "sqlite:///./codecraft.db"
 
 # Import after setting environment variables
-from database.database import create_tables
+from database.database import create_tables, USE_SUPABASE_HTTP
 from services.judge0_executor import Judge0Executor
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
     try:
-        create_tables()
+        if not USE_SUPABASE_HTTP:
+            create_tables()
         print("✅ Hybrid Backend started successfully")
         print("   📊 Database: Local SQLite")
         print("   🚀 Judge0: Cloud API (SSL bypass)")

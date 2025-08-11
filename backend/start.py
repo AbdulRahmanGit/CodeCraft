@@ -138,13 +138,24 @@ if __name__ == "__main__":
             )
         else:
             # Single worker (development or single-worker production)
-            uvicorn.run(
-                app,
-                host=config["host"],
-                port=config["port"],
-                reload=config["reload"],
-                log_level=config["log_level"]
-            )
+            if config["reload"]:
+                # When reload is True, use import string
+                uvicorn.run(
+                    "main:app",
+                    host=config["host"],
+                    port=config["port"],
+                    reload=config["reload"],
+                    log_level=config["log_level"]
+                )
+            else:
+                # When reload is False, use imported app object
+                uvicorn.run(
+                    app,
+                    host=config["host"],
+                    port=config["port"],
+                    reload=config["reload"],
+                    log_level=config["log_level"]
+                )
             
     except ImportError as e:
         print(f"❌ Import error: {e}")

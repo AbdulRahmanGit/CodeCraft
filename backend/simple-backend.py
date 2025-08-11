@@ -303,7 +303,7 @@ else:
                 result = mock_code_execution(
                     data.get("code", ""),
                     data.get("language", "python"),
-                    data.get("test_cases", [])
+                    data.get("test_cases", ["print('Hello, World!')"])
                 )
                 response = result
             elif self.path == '/api/otp/send':
